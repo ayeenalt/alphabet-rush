@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#b51f37">
   <meta name="description" content="A festive Christmas picture and word matching activity.">
   <title>Christmas Picture &amp; Word Match</title>
-  <link rel="stylesheet" href="matching.css?v=20261219-9">
+  <link rel="stylesheet" href="matching.css?v=20261219-10">
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="../firebase-config.js"></script>
-  <script defer src="matching.js?v=20261219-9"></script>
+  <script defer src="matching.js?v=20261219-10"></script>
 </head>
 <body>
   <main class="page">
@@ -65,17 +65,19 @@
       </div>
       <p class="play-note">Play as many times as you like until this link expires.</p>
       <p id="instruction" class="instruction">Click or tap the matching word as it moves!</p>
-      <div class="picture-frame">
-        <canvas id="picture" width="360" height="360" role="img" aria-label="Pixelated Christmas mystery picture"></canvas>
-      </div>
-      <div id="hint-controls" class="hint-controls">
-        <button id="reveal-hint" class="button hint-button" type="button">Reveal a hint</button>
-        <span id="hint-status" role="status" aria-live="polite">Picture hidden · 0 of 4 hints used</span>
-      </div>
-      <div id="choices" class="choices" role="group" aria-label="Click or tap to catch the matching word">
-        <button class="choice" type="button"></button>
-        <button class="choice" type="button"></button>
-        <button class="choice" type="button"></button>
+      <div class="game-stage">
+        <div class="picture-frame">
+          <canvas id="picture" width="360" height="360" role="img" aria-label="Pixelated Christmas mystery picture"></canvas>
+        </div>
+        <div id="hint-controls" class="hint-controls">
+          <button id="reveal-hint" class="button hint-button" type="button">Reveal a hint</button>
+          <span id="hint-status" role="status" aria-live="polite">Picture hidden · 0 of 4 hints used</span>
+        </div>
+        <div id="choices" class="choices" role="group" aria-label="Click or tap to catch the matching word">
+          <button class="choice" type="button"></button>
+          <button class="choice" type="button"></button>
+          <button class="choice" type="button"></button>
+        </div>
       </div>
       <p id="feedback" class="feedback" role="status" aria-live="polite">Ready? Pick the matching word!</p>
       <button id="next" class="button primary-button next-button" type="button" disabled>Next picture</button>

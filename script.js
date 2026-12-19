@@ -19,6 +19,22 @@
   const seatedMembers = d => d?.status === 'playing' && (d.members || []).length === 2
     ? d.members : liveMembers(d);
   const say = (s, error = false) => { $('connection').textContent = s; $('connection').classList.toggle('error', error); };
+  let presenceError = false;
+
+  async function refreshPlayerPresence() {
+    if (!db || !stageId || !uid || seat < 0) return;
+    const activeStage = stageId;
+    try {
+      await db.collection('stages').doc(activeStage).update({['memberActivity.' + uid]: firebase.firestore.FieldValue.serverTimestamp()});
+      if (stageId !== activeStage) return;
+      if (presenceError) say('Connected · ' + title(Number(stageId.slice(-2))));
+      presenceError = false;
+    } catch (e) {
+      if (stageId !== activeStage) return;
+      if (!presenceError) say('Player connection issue: ' + e.message, true);
+      presenceError = true;
+    }
+  }
 
   function newRound(targetOverride = '') {
     const letters = [];
@@ -143,10 +159,8 @@
   }
 
   function openStage(id, playerSeat) {
-    if (roomListener) roomListener(); clearInterval(heartbeatTimer); data = null; stageId = id; seat = playerSeat; advanceKey = '';
-    heartbeatTimer = setInterval(() => {
-      if (stageId && uid && seat >= 0) db.collection('stages').doc(stageId).update({['memberActivity.' + uid]: firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {});
-    }, 8000);
+    if (roomListener) roomListener(); clearInterval(heartbeatTimer); data = null; stageId = id; seat = playerSeat; advanceKey = ''; presenceError = false;
+    heartbeatTimer = setInterval(refreshPlayerPresence, 8000);
     lobby.hidden = true; room.hidden = false; game.hidden = true; waiting.hidden = true;
     $('waiting').querySelector('strong').textContent = 'Waiting for Player 2';
     $('waiting').querySelector('p').textContent = 'Share the all-stages guest link from the teacher controls.';
@@ -620,5 +634,9 @@
   $('lock-stage').addEventListener('click', toggleLock); $('clear-stage').addEventListener('click', clearStage); $('end-class').addEventListener('click', endClass);
   $('start-rush').addEventListener('click', startRush);
   $('restart-stages').addEventListener('click', restartAllStages);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshPlayerPresence();
+  });
+  window.addEventListener('online', refreshPlayerPresence);
   window.addEventListener('resize', () => { if (data?.letters) renderGame(); }); initialize();
 })();

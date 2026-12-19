@@ -44,6 +44,7 @@ service cloud.firestore {
       let oldMembers = resource.data.members;
       let newMembers = request.resource.data.members;
       return hasGuestAccess() && stageOpen(stageId)
+        && resource.data.status != 'playing'
         && request.auth.uid in newMembers
         && (
           (oldMembers.size() == 1 && !freshMember(oldMembers[0])

@@ -12,7 +12,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="firebase-config.js?v=20261218-boardstable1"></script>
-  <script defer src="script.js?v=20261219-presence1"></script>
+  <script defer src="script.js?v=20261219-manualnext1"></script>
 </head>
 <body>
   <main class="app">
@@ -36,7 +36,7 @@
     </header>
 
     <section id="host-target-screen" class="host-target-screen" aria-label="Live targets by stage" hidden>
-      <div class="host-target-heading"><div><span class="eyebrow">HOST CONTROL</span><h2>Live target letters</h2></div><span id="host-game-status">Waiting for stages</span></div>
+      <div class="host-target-heading"><div><span class="eyebrow">HOST CONTROL</span><h2>Live target letters</h2></div><span id="host-game-status">Waiting for stages</span><button id="next-letter" class="host-action primary" type="button" disabled hidden>Next letter</button></div>
       <div id="host-target-grid" class="host-target-grid"><p>Start the class to see target letters for active stages.</p></div>
     </section>
 

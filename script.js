@@ -6,10 +6,10 @@
   const lobby = $('lobby'), room = $('room'), game = $('game'), waiting = $('waiting');
   const cfg = window.ALPHABET_RUSH_FIREBASE || {};
   let auth, db, uid = '', host = false, guest = false, guestToken = '', guestGeneration = 0, stageId = '', seat = -1;
-  let data = null, globalGame = null, startingGlobalGame = false, hostSessionInitialized = false, locks = {}, stageDocs = {}, stageListeners = [], roomListener = null, locksListener = null, lobbyListener = null;
+  let data = null, globalGame = null, startingGlobalGame = false, advancingGlobalRound = false, hostSessionInitialized = false, locks = {}, stageDocs = {}, stageListeners = [], roomListener = null, locksListener = null, lobbyListener = null;
   const startingStages = new Set();
   const seatRecoveryAttempts = new Set();
-  let points = [], canDraw = false, advanceKey = '', guestTimer = 0, guestExpiry = 0, inviteTimer = 0, heartbeatTimer = 0;
+  let points = [], canDraw = false, guestTimer = 0, guestExpiry = 0, inviteTimer = 0, heartbeatTimer = 0;
   const key = n => 'stage-' + String(n).padStart(2, '0');
   const title = n => 'Stage ' + String(n).padStart(2, '0');
   const presenceFresh = stamp => { const at = stamp?.toMillis?.(); return Number.isFinite(at) && Date.now() - at < PRESENCE_MS; };
@@ -159,7 +159,7 @@
   }
 
   function openStage(id, playerSeat) {
-    if (roomListener) roomListener(); clearInterval(heartbeatTimer); data = null; stageId = id; seat = playerSeat; advanceKey = ''; presenceError = false;
+    if (roomListener) roomListener(); clearInterval(heartbeatTimer); data = null; stageId = id; seat = playerSeat; presenceError = false;
     heartbeatTimer = setInterval(refreshPlayerPresence, 8000);
     lobby.hidden = true; room.hidden = false; game.hidden = true; waiting.hidden = true;
     $('waiting').querySelector('strong').textContent = 'Waiting for Player 2';
@@ -217,7 +217,6 @@
       if (started && gameChanged) renderGame(); updateHostBar(); updateHostTargetGrid();
       if (!host && activeMembers.length === 2 && data.status === 'waiting'
         && globalGame?.gameStatus === 'playing' && globalGame.gameSessionId) startStageForSession(id, globalGame.gameSessionId);
-      if (data.winner !== null && data.winner !== undefined && data.round < ROUNDS) scheduleAdvance();
       say('Connected · ' + title(Number(id.slice(-2))));
     }, e => say('Room connection error: ' + e.message, true));
   }
@@ -242,24 +241,35 @@
     $('start-rush').disabled = !host || globalGame?.active !== true || globalGame?.gameStatus === 'playing' || startingGlobalGame;
     $('start-rush').textContent = startingGlobalGame ? 'Starting popup letters...' : globalGame?.active !== true ? 'Create guest link first'
       : globalGame?.gameStatus === 'playing' ? 'Popup letters are live' : 'Start popup letters';
+    $('next-letter').hidden = !host || globalGame?.gameStatus !== 'playing';
+    $('next-letter').disabled = !host || advancingGlobalRound || !canAdvanceGlobalRound();
+    $('next-letter').textContent = advancingGlobalRound ? 'Moving to next letter...' : 'Next letter';
     $('restart-stages').hidden = !host;
     $('restart-stages').disabled = !host || globalGame?.active !== true || startingGlobalGame;
     $('lock-stage').textContent = stageId && locks[stageId] ? 'Unlock stage' : 'Lock stage';
   }
+  function activeStagesForSession() {
+    if (globalGame?.gameStatus !== 'playing' || !globalGame.gameSessionId) return [];
+    return Object.entries(stageDocs)
+      .filter(([, stage]) => stage.globalSessionId === globalGame.gameSessionId
+        && stage.status === 'playing' && (stage.members || []).length === 2)
+      .sort(([a], [b]) => a.localeCompare(b));
+  }
+  function canAdvanceGlobalRound() {
+    return Number(globalGame?.gameRound || 1) < ROUNDS
+      && activeStagesForSession().some(([, stage]) => stage.winner !== null && stage.winner !== undefined);
+  }
   function updateHostTargetGrid() {
     if (!host) return;
     const grid = $('host-target-grid'); grid.replaceChildren();
-    const live = Object.entries(stageDocs)
-      .filter(([, stage]) => globalGame?.gameStatus === 'playing'
-        && stage.globalSessionId === globalGame.gameSessionId
-        && stage.status === 'playing' && seatedMembers(stage).length === 2)
-      .sort(([a], [b]) => a.localeCompare(b));
+    const live = activeStagesForSession();
     $('host-game-status').textContent = live.length ? live.length + (live.length === 1 ? ' stage live' : ' stages live') : 'Waiting for players';
     if (!live.length) {
       if (globalGame?.gameStatus === 'playing' && globalGame.gameTarget) {
         const card = document.createElement('article'); card.className = 'host-target-card';
         const name = document.createElement('span'); name.textContent = 'Class prompt';
-        const round = document.createElement('small'); round.textContent = 'WAITING FOR PLAYERS';
+        const round = document.createElement('small');
+        round.textContent = Number(globalGame.gameRound || 1) >= ROUNDS ? 'CLASS COMPLETE' : 'WAITING FOR PLAYERS';
         const letter = document.createElement('strong'); letter.textContent = globalGame.gameTarget;
         card.append(name, round, letter); grid.append(card);
       } else {
@@ -281,9 +291,9 @@
     if (host && !hostSessionInitialized) {
       hostSessionInitialized = true;
       if (globalGame?.gameStatus === 'playing') {
-        globalGame = {...globalGame, gameStatus: 'waiting', gameSessionId: null, gameTarget: null};
+        globalGame = {...globalGame, gameStatus: 'waiting', gameSessionId: null, gameRound: 0, gameTarget: null};
         startingGlobalGame = true; updateHostBar(); updateHostTargetGrid();
-        db.collection('settings').doc('lobby').update({gameStatus: 'waiting', gameSessionId: null, gameStartedAt: null})
+        db.collection('settings').doc('lobby').update({gameStatus: 'waiting', gameSessionId: null, gameStartedAt: null, gameRound: 0, gameTarget: null})
           .then(() => say('Class is waiting. Start popup letters whenever you are ready.'))
           .catch(e => say('Could not reset the old start state: ' + e.message, true))
           .finally(() => { startingGlobalGame = false; updateHostBar(); });
@@ -321,7 +331,7 @@
         tx.set(linkRef, {createdBy: uid, generation: nextGeneration, expiresAt, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
         tx.set(lobbyRef, {
           active: true, linkId: token, expiresAt, generation: nextGeneration,
-          gameStatus: 'waiting', gameSessionId: null, gameStartedAt: null, gameTarget: null
+          gameStatus: 'waiting', gameSessionId: null, gameStartedAt: null, gameRound: 0, gameTarget: null
         }, {merge: true});
         return nextGeneration;
       });
@@ -423,9 +433,9 @@
       await db.runTransaction(async tx => {
         const snap = await tx.get(ref);
         if (!snap.exists || snap.data().active !== true) throw new Error('Create a guest link before starting the class.');
-        tx.update(ref, {gameStatus: 'playing', gameSessionId: sessionId, gameStartedAt: firebase.firestore.FieldValue.serverTimestamp(), gameTarget});
+        tx.update(ref, {gameStatus: 'playing', gameSessionId: sessionId, gameStartedAt: firebase.firestore.FieldValue.serverTimestamp(), gameRound: 1, gameTarget});
       });
-      globalGame = {...globalGame, active: true, gameStatus: 'playing', gameSessionId: sessionId, gameTarget};
+      globalGame = {...globalGame, active: true, gameStatus: 'playing', gameSessionId: sessionId, gameRound: 1, gameTarget};
       updateHostBar(); updateHostTargetGrid(); await startReadyStages(sessionId);
       say('Popup letter is live for the class. Stages start as two players join.');
     } catch (e) { say('Could not start target letters: ' + e.message, true); }
@@ -447,9 +457,9 @@
       resetPending = true;
       const batch = db.batch();
       for (let n = 1; n <= STAGES; n++) batch.delete(db.collection('stages').doc(key(n)));
-      batch.update(ref, {gameStatus: 'waiting', gameSessionId: null, gameStartedAt: null, gameTarget: null});
+      batch.update(ref, {gameStatus: 'waiting', gameSessionId: null, gameStartedAt: null, gameRound: 0, gameTarget: null});
       await batch.commit(); resetPending = false;
-      globalGame = {...globalGame, gameStatus: 'waiting', gameSessionId: null, gameTarget: null};
+      globalGame = {...globalGame, gameStatus: 'waiting', gameSessionId: null, gameRound: 0, gameTarget: null};
       updateHostTargetGrid(); say('All stages are reset. Players can rejoin, then start popup letters once.');
     } catch (e) {
       if (resetPending) await ref.update({gameStatus: 'playing', gameSessionId: priorSessionId}).catch(() => {});
@@ -485,7 +495,7 @@
         }
         if (members.length !== 2) return;
         const round = newRound(lobbyData.gameTarget || '');
-        tx.update(stageRef, {scores: [0, 0], round: 1, target: round.target, letters: round.letters,
+        tx.update(stageRef, {scores: [0, 0], round: Number(lobbyData.gameRound || 1), target: round.target, letters: round.letters,
           winner: null, winnerAt: null, status: 'playing', globalSessionId: sessionId});
       });
     } catch (e) {
@@ -505,7 +515,7 @@
       const lobbyRef = db.collection('settings').doc('lobby');
       await db.runTransaction(async tx => {
         const s = await tx.get(lobbyRef), old = s.exists ? s.data() : {};
-        tx.set(lobbyRef, {active: false, linkId: null, expiresAt: null, gameStatus: 'waiting', gameSessionId: null, generation: Number(old.generation || 0) + 1}, {merge: true});
+        tx.set(lobbyRef, {active: false, linkId: null, expiresAt: null, gameStatus: 'waiting', gameSessionId: null, gameRound: 0, generation: Number(old.generation || 0) + 1}, {merge: true});
       });
       if (lobbyListener) lobbyListener(); lobbyListener = null; await auth.signOut(); host = false; uid = '';
       stopCollections(); stageDocs = {}; locks = {}; await auth.signInAnonymously(); uid = auth.currentUser.uid; closeStage(); $('guest-link-banner').hidden = true; updateHostBar(); say('Class ended.');
@@ -569,32 +579,45 @@
     ctx.beginPath(); ctx.ellipse(item.x * r.width / 100, item.y * r.height / 100, 29, 25, 0, 0, Math.PI * 2);
     ctx.strokeStyle = winner === 0 ? '#ff5c68' : '#58a6ff'; ctx.lineWidth = 6; ctx.stroke();
   }
-  function scheduleAdvance() {
-    const k = stageId + ':' + data.round + ':' + data.winner;
-    if (advanceKey === k) return;
-    advanceKey = k;
-    const observedAt = Date.now();
-    const arm = () => {
-      if (!stageId || !data || data.winner == null || data.round >= ROUNDS) return;
-      const winnerAt = data.winnerAt?.toMillis?.();
-      // Wait for Firestore to resolve the server timestamp. Legacy rounds without
-      // a timestamp still recover automatically instead of getting stuck.
-      if (!winnerAt && Date.now() - observedAt < 1500) {
-        setTimeout(arm, 60);
-        return;
-      }
-      const deadline = winnerAt ? winnerAt + 700 : Date.now() + 100;
-      setTimeout(advanceRound, Math.max(0, deadline - Date.now()));
-    };
-    arm();
-  }
-  async function advanceRound() {
-    if (!stageId) return; const ref = db.collection('stages').doc(stageId);
-    try { await db.runTransaction(async tx => {
-      const s = await tx.get(ref); if (!s.exists) return; const d = s.data();
-      if (d.status !== 'playing' || d.winner == null || d.round >= ROUNDS) return;
-      const next = newRound(); tx.update(ref, {round: d.round + 1, target: next.target, letters: next.letters, winner: null, winnerAt: null});
-    }); } catch (e) { say('Could not start next round: ' + e.message, true); }
+  async function advanceGlobalRound() {
+    if (!host || advancingGlobalRound || !canAdvanceGlobalRound()) return;
+    advancingGlobalRound = true; updateHostBar();
+    const lobbyRef = db.collection('settings').doc('lobby');
+    const stageRefs = Array.from({length: STAGES}, (_, index) => db.collection('stages').doc(key(index + 1)));
+    try {
+      await db.runTransaction(async tx => {
+        const lobbySnap = await tx.get(lobbyRef);
+        if (!lobbySnap.exists) throw new Error('The class is no longer active.');
+        const lobbyData = lobbySnap.data(), sessionId = lobbyData.gameSessionId;
+        const currentRound = Number(lobbyData.gameRound || 1);
+        if (lobbyData.gameStatus !== 'playing' || !sessionId) throw new Error('Popup letters are not running.');
+        if (currentRound >= ROUNDS) throw new Error('The class has reached the final round.');
+
+        const stageSnaps = await Promise.all(stageRefs.map(ref => tx.get(ref)));
+        const active = stageSnaps.flatMap((snap, index) => {
+          if (!snap.exists) return [];
+          const stage = snap.data();
+          return stage.status === 'playing' && stage.globalSessionId === sessionId && (stage.members || []).length === 2
+            ? [{ref: stageRefs[index], stage}] : [];
+        });
+        if (!active.some(({stage}) => stage.winner !== null && stage.winner !== undefined)) {
+          throw new Error('Wait until a player scores before moving to the next letter.');
+        }
+
+        const nextTarget = ABC[Math.floor(Math.random() * ABC.length)];
+        const nextRound = currentRound + 1;
+        tx.update(lobbyRef, {gameRound: nextRound, gameTarget: nextTarget});
+        for (const {ref} of active) {
+          const round = newRound(nextTarget);
+          tx.update(ref, {round: nextRound, target: round.target, letters: round.letters, winner: null, winnerAt: null});
+        }
+      });
+      say('Next letter is live for all active stages.');
+    } catch (e) {
+      say('Could not move to the next letter: ' + e.message, true);
+    } finally {
+      advancingGlobalRound = false; updateHostBar();
+    }
   }
   async function leaveStage() {
     if (!stageId || !uid) return closeStage(); const id = stageId, ref = db.collection('stages').doc(id);
@@ -633,6 +656,7 @@
   $('teacher-mode').addEventListener('click', toggleTeacher); $('teacher-login').addEventListener('submit', teacherLogin);
   $('lock-stage').addEventListener('click', toggleLock); $('clear-stage').addEventListener('click', clearStage); $('end-class').addEventListener('click', endClass);
   $('start-rush').addEventListener('click', startRush);
+  $('next-letter').addEventListener('click', advanceGlobalRound);
   $('restart-stages').addEventListener('click', restartAllStages);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') refreshPlayerPresence();

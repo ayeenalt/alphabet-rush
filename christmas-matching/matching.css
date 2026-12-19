@@ -131,7 +131,7 @@ h1 span { color: var(--green); }
   align-items: center;
   justify-content: center;
   gap: 7px;
-  width: min(55%, 340px);
+  width: min(55%, 400px);
   min-width: 130px;
   min-height: 78px;
   padding: 12px 20px;
@@ -144,7 +144,7 @@ h1 span { color: var(--green); }
   font-weight: 800;
   box-shadow: 0 5px 0 #80182a, 0 8px 13px #62202c30;
   cursor: pointer;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   touch-action: manipulation;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -174,7 +174,7 @@ footer span { padding: 0 5px; color: var(--red); }
   .masthead { margin-bottom: 14px; }
   .game-top { flex-wrap: wrap; }
   .countdown { order: 3; width: 100%; text-align: left; }
-  .choice { width: min(78%, 300px); }
+  .choice { width: min(86%, 320px); }
   .hint-controls { flex-direction: column; gap: 7px; }
   .share-panel label { flex-direction: column; gap: 3px; }
   .share-row { flex-direction: column; }

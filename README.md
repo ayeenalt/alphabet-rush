@@ -10,6 +10,10 @@ Guests can leave a stage without teacher permission; a guest may delete a stage 
 
 Open `/christmas-matching/` on the hosted site and sign in with the teacher account to create a one-hour student link. Share that same link with all 35 students; each student's browser gets its own shuffled 15-picture activity with three large, uniformly red sleighs roaming across the game area, including over the picture. Students can catch a sleigh by clicking or tapping it. Pictures start pixelated; students can tap **Reveal a hint** up to four times. A correct match reveals the full picture, hides the choices, and shows the answer beneath it. Students can replay as many times as they like until the link expires. Answers and scores are not saved. This activity uses a separate Firestore collection and does not change Alphabet Rush stage or class state.
 
+## Penguin & Fish Word Chase
+
+Open `/penguin-fish-chase/` and sign in with the teacher account to create a one-hour student link. Share the same link with the class; each student's device independently shuffles the 15 Christmas clues and keeps guesses only in that browser. Students can guess using the on-screen alphabet or a physical keyboard. The penguin moves closer after each wrong letter; six wrong guesses reveal the word. Students can restart and play again until the link expires. No scores or answers are saved.
+
 ## Firebase setup
 
 This folder is connected to project `alphabet-rush-868a5`. Enable Anonymous and Email/Password sign-in, create a Firestore database, and configure a teacher account. Set that account's UID in `firebase-config.js` and replace `SET_TEACHER_AUTH_UID` in `firestore.rules` with the same UID. Then deploy with:

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#b51f37">
+  <meta name="description" content="A festive Christmas picture and word matching activity.">
+  <title>Christmas Picture &amp; Word Match</title>
+  <link rel="stylesheet" href="matching.css?v=20261219-3">
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="../firebase-config.js"></script>
+  <script defer src="matching.js?v=20261219-3"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <p class="eyebrow">A FESTIVE CLASSROOM ACTIVITY</p>
+      <h1>Christmas <span>Picture Match</span></h1>
+      <p class="intro">Look at each picture and choose its matching word from five choices.</p>
+    </header>
+
+    <section id="teacher-view" class="panel teacher-view" hidden>
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">TEACHER HOST</p>
+          <h2>Share one class link</h2>
+        </div>
+        <button id="teacher-sign-out" class="button quiet-button" type="button">Sign out</button>
+      </div>
+      <p>All 35 students can use the same link at once. Each device gets its own shuffled game; answers are not saved.</p>
+      <button id="create-link" class="button primary-button" type="button">Create a 1-hour student link</button>
+      <p id="teacher-message" class="message" role="status" aria-live="polite"></p>
+      <div id="share-panel" class="share-panel" hidden>
+        <label for="student-link">Student link <span id="host-expiry"></span></label>
+        <div class="share-row">
+          <input id="student-link" type="url" readonly>
+          <button id="copy-link" class="button" type="button">Copy link</button>
+        </div>
+        <div id="qr-code" class="qr-code" aria-label="QR code for the student link"></div>
+      </div>
+    </section>
+
+    <section id="teacher-login-view" class="panel login-view" hidden>
+      <p class="eyebrow">TEACHER HOST</p>
+      <h2>Create a student link</h2>
+      <p>Sign in with the teacher account to make a one-hour link for the class.</p>
+      <form id="teacher-login" class="login-form">
+        <label for="teacher-email">Teacher email</label>
+        <input id="teacher-email" name="email" type="email" autocomplete="username" required>
+        <label for="teacher-password">Password</label>
+        <input id="teacher-password" name="password" type="password" autocomplete="current-password" required>
+        <p id="login-error" class="error-message" role="alert" hidden></p>
+        <button class="button primary-button" type="submit">Teacher sign in</button>
+      </form>
+    </section>
+
+    <section id="guest-view" class="panel guest-view" hidden>
+      <div class="game-top">
+        <span id="picture-count" class="counter">PICTURE 1 OF 15</span>
+        <span id="link-countdown" class="countdown" role="status" aria-live="polite"></span>
+        <button id="restart" class="button quiet-button" type="button">Start over</button>
+      </div>
+      <p class="play-note">Play as many times as you like until this link expires.</p>
+      <p id="instruction" class="instruction">Choose the word that matches this picture.</p>
+      <div class="picture-frame">
+        <canvas id="picture" width="360" height="360" role="img" aria-label="Pixelated Christmas mystery picture"></canvas>
+      </div>
+      <div id="hint-controls" class="hint-controls">
+        <button id="reveal-hint" class="button hint-button" type="button">Reveal a hint</button>
+        <span id="hint-status" role="status" aria-live="polite">Picture hidden · 0 of 4 hints used</span>
+      </div>
+      <div id="choices" class="choices" role="group" aria-label="Choose the matching word">
+        <button class="choice" type="button"></button>
+        <button class="choice" type="button"></button>
+        <button class="choice" type="button"></button>
+        <button class="choice" type="button"></button>
+        <button class="choice" type="button"></button>
+      </div>
+      <p id="feedback" class="feedback" role="status" aria-live="polite">Ready? Pick the matching word!</p>
+      <button id="next" class="button primary-button next-button" type="button" disabled>Next picture</button>
+      <div id="complete-panel" class="complete-panel" hidden>
+        <h2>Wonderful matching! 🎉</h2>
+        <p>You matched all 15 Christmas pictures.</p>
+        <button id="play-again" class="button primary-button" type="button">Play again</button>
+      </div>
+    </section>
+
+    <section id="link-message" class="panel link-message" role="status" hidden>
+      <h2 id="link-message-title">Student link needed</h2>
+      <p id="link-message-copy">Ask your teacher to share the class link.</p>
+    </section>
+    <footer>15 pictures <span>•</span> 5 choices <span>•</span> No scores or saved answers</footer>
+  </main>
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
+</body>
+</html>

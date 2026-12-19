@@ -6,6 +6,10 @@ Students search their own stage's board for the lowercase letter shown in the po
 Player seats are kept through brief disconnects during an active match, and presence refreshes immediately when a player returns to the tab or network.
 Guests can leave a stage without teacher permission; a guest may delete a stage only when they are its sole player.
 
+## Christmas matching activity
+
+Open `/christmas-matching/` on the hosted site and sign in with the teacher account to create a one-hour student link. Share that same link with all 35 students; each student's browser gets its own shuffled 15-picture activity with five word choices. Pictures start pixelated; students can tap **Reveal a hint** up to four times, and a correct match reveals the full picture. Students can replay as many times as they like until the link expires. Answers and scores are not saved. This activity uses a separate Firestore collection and does not change Alphabet Rush stage or class state.
+
 ## Firebase setup
 
 This folder is connected to project `alphabet-rush-868a5`. Enable Anonymous and Email/Password sign-in, create a Firestore database, and configure a teacher account. Set that account's UID in `firebase-config.js` and replace `SET_TEACHER_AUTH_UID` in `firestore.rules` with the same UID. Then deploy with:

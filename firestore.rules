@@ -150,5 +150,21 @@ service cloud.firestore {
         && request.resource.data.expiresAt == get(/databases/$(database)/documents/guestLinks/$(request.resource.data.linkId)).data.expiresAt;
       allow delete: if signedIn() && (request.auth.uid == userId || isHost());
     }
+
+    match /christmasMatchingLinks/{linkId} {
+      allow get: if signedIn() && (
+        isHost()
+        || (resource.data.expiresAt is timestamp && resource.data.expiresAt > request.time)
+      );
+      allow list: if false;
+      allow create: if isHost()
+        && request.resource.data.keys().hasOnly(['createdBy', 'createdAt', 'expiresAt'])
+        && request.resource.data.createdBy == request.auth.uid
+        && request.resource.data.createdAt is timestamp
+        && request.resource.data.expiresAt is timestamp
+        && request.resource.data.expiresAt > request.time
+        && request.resource.data.expiresAt <= request.time + duration.value(65, 'm');
+      allow update, delete: if isHost();
+    }
   }
 }

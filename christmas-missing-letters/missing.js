@@ -4,6 +4,7 @@ const guestToken = new URLSearchParams(window.location.search).get('guest');
 const HOUR_MS = 60 * 60 * 1000;
 const MAX_MISSING = 5;
 const letters = 'abcdefghijklmnopqrstuvwxyz';
+const celebrationColors = ['#e94f64', '#ffb938', '#3da982', '#4b9bd2', '#a474cf'];
 const items = [
   { word: 'Star', image: 'image01.png' },
   { word: 'snowman', image: 'image02.png' },
@@ -23,6 +24,7 @@ const items = [
 ];
 const $ = (selector) => document.querySelector(selector);
 const keyboard = $('#keyboard');
+const celebration = $('#celebration');
 let auth;
 let db;
 let linkExpiresAt = 0;
@@ -36,6 +38,7 @@ let gameActive = false;
 let joining = false;
 let anonymousSignInPending = false;
 let countdownTimer;
+let celebrationTimer;
 
 function showOnly(selector) {
   ['#teacher-view', '#teacher-login-view', '#guest-view', '#link-message']
@@ -48,6 +51,34 @@ function showLinkMessage(title, message) {
   $('#link-message-title').textContent = title;
   $('#link-message-copy').textContent = message;
   showOnly('#link-message');
+}
+
+function celebrateCompletion() {
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  celebration.replaceChildren();
+  celebration.classList.toggle('reduced-motion', reducedMotion);
+
+  for (let index = 0; index < 48; index += 1) {
+    const isSnowflake = index % 3 === 0;
+    const piece = document.createElement('span');
+    piece.className = isSnowflake ? 'celebration-snowflake' : 'celebration-confetti';
+    if (isSnowflake) piece.textContent = index % 2 === 0 ? '\u2744' : '\u2745';
+    piece.style.setProperty('--left', `${Math.random() * 100}%`);
+    piece.style.setProperty('--delay', `${Math.random() * 1.2}s`);
+    piece.style.setProperty('--duration', `${3 + Math.random() * 2.2}s`);
+    piece.style.setProperty('--drift', `${Math.round((Math.random() - 0.5) * 140)}px`);
+    piece.style.setProperty('--spin', `${360 + Math.random() * 720}deg`);
+    piece.style.setProperty('--size', `${14 + Math.random() * 16}px`);
+    piece.style.setProperty('--reduced-top', `${5 + Math.random() * 85}vh`);
+    piece.style.setProperty('--confetti-color', celebrationColors[index % celebrationColors.length]);
+    celebration.append(piece);
+  }
+
+  window.clearTimeout(celebrationTimer);
+  celebrationTimer = window.setTimeout(() => {
+    celebration.replaceChildren();
+    celebration.classList.remove('reduced-motion');
+  }, reducedMotion ? 4500 : 6500);
 }
 
 function shuffled(values) {
@@ -145,6 +176,9 @@ function showRound() {
 
 function startActivity() {
   if (linkExpiresAt && !updateCountdown()) return;
+  window.clearTimeout(celebrationTimer);
+  celebration.replaceChildren();
+  celebration.classList.remove('reduced-motion');
   gameActive = true;
   order = shuffled(items.map((_, index) => index));
   stage = 0;
@@ -227,6 +261,7 @@ function nextRound() {
   if (stage === items.length - 1) {
     $('#feedback').textContent = '🎉 All 15 pictures complete! Well done!';
     $('#next').disabled = true;
+    celebrateCompletion();
     return;
   }
   stage += 1;

@@ -134,6 +134,39 @@ h1 { margin: 3px 0; color: var(--brown); font-size: clamp(1.6rem, 5vw, 2.5rem); 
 .feedback { min-height: 28px; margin: 12px 0; color: #916044 !important; text-align: center; font-weight: 800; }
 .feedback.bad { color: #b73d3d !important; }
 .feedback.good { color: #208754 !important; }
+.celebration { position: fixed; z-index: 20; inset: 0; overflow: hidden; pointer-events: none; }
+.celebration-confetti, .celebration-snowflake { position: absolute; top: -2rem; left: var(--left); }
+.celebration-confetti {
+  width: 10px;
+  height: 16px;
+  border-radius: 3px;
+  background: var(--confetti-color);
+  animation: confetti-fall var(--duration) ease-in var(--delay) forwards;
+}
+.celebration-confetti:nth-child(odd) { width: 8px; height: 8px; border-radius: 50%; }
+.celebration-snowflake {
+  color: #9dcce8;
+  font-size: var(--size);
+  line-height: 1;
+  text-shadow: 0 1px 2px white;
+  animation: snowflake-fall var(--duration) linear var(--delay) forwards;
+}
+.celebration.reduced-motion .celebration-confetti,
+.celebration.reduced-motion .celebration-snowflake {
+  top: var(--reduced-top);
+  animation: none;
+  opacity: .9;
+}
+@keyframes confetti-fall {
+  0% { opacity: 0; transform: translate3d(0, -8vh, 0) rotate(0); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--drift), 110vh, 0) rotate(var(--spin)); }
+}
+@keyframes snowflake-fall {
+  0% { opacity: 0; transform: translate3d(0, -8vh, 0) rotate(0); }
+  10% { opacity: .95; }
+  100% { opacity: 0; transform: translate3d(var(--drift), 110vh, 0) rotate(180deg); }
+}
 .keyboard { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 7px; max-width: 920px; margin: 15px auto; }
 .key {
   min-height: 48px;

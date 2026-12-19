@@ -1,8 +1,8 @@
-# Alphabet Rush
+# Alphabet Hunt
 
-Alphabet Rush has 35 stages, with a two-player cap per stage. The teacher signs in to manage the session, lock or clear a selected stage, end class, and create one guest link/QR for the whole stage lobby. Guest links expire after one hour. Guests open the shared link, choose a stage, and compete on its live board.
+Alphabet Hunt has 35 stages, with one student per stage. The teacher signs in to manage the class, lock or clear a selected stage, end class, and create one guest link/QR for the whole stage lobby. Guest links expire after one hour. Guests open the shared link and choose an open stage.
 
-Each match has 10 rounds of widely spaced lowercase letters. Player 1 draws in red and Player 2 in blue. The first closed circle around the target wins the point. The teacher advances all active stages together with Next letter after a player scores.
+Students search their stage's board for the lowercase letter shown by the teacher and circle it. There are no opponents, races, or scores. The teacher advances all active stages together with Next letter after a student finds the letter. Going back to the stage list keeps a student's seat reserved; choosing Leave stage releases it for another student.
 Player seats are kept through brief disconnects during an active match, and presence refreshes immediately when a player returns to the tab or network.
 Guests can leave a stage without teacher permission; a guest may delete a stage only when they are its sole player.
 
@@ -14,4 +14,4 @@ This folder is connected to project `alphabet-rush-868a5`. Enable Anonymous and 
 firebase.cmd deploy --only hosting,firestore:rules
 ```
 
-Do not put the teacher password in this folder. Only the teacher UID belongs in the client config and rules. Firestore rules enforce host-only controls, active expiring guest links, and the two-player stage limit.
+Do not put the teacher password in this folder. Only the teacher UID belongs in the client config and rules. Firestore rules enforce host-only controls, active expiring guest links, and the one-student-per-stage limit.

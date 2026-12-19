@@ -45,30 +45,27 @@ service cloud.firestore {
       let newMembers = request.resource.data.members;
       return hasGuestAccess() && stageOpen(stageId)
         && resource.data.status != 'playing'
-        && request.auth.uid in newMembers
+        && oldMembers.size() == 1 && !freshMember(oldMembers[0])
+        && newMembers.size() == 1 && newMembers[0] == request.auth.uid
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.found == false;
+    }
+    function updateOwnSoloStage() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return hasGuestAccess()
+        && resource.data.members.size() == 1
+        && resource.data.members[0] == request.auth.uid
+        && request.resource.data.members == resource.data.members
         && (
-          (oldMembers.size() == 1 && !freshMember(oldMembers[0])
-            && newMembers.size() == 1 && newMembers[0] == request.auth.uid
-            && request.resource.data.status == 'waiting')
-          || (oldMembers.size() == 2 && !freshMember(oldMembers[0]) && !freshMember(oldMembers[1])
-            && !(request.auth.uid in oldMembers)
-            && newMembers.size() == 1 && newMembers[0] == request.auth.uid
-            && request.resource.data.status == 'waiting')
-          || (oldMembers.size() == 2 && freshMember(oldMembers[0]) && !freshMember(oldMembers[1])
-            && !(request.auth.uid in oldMembers)
-            && newMembers.size() == 2 && newMembers[0] == oldMembers[0]
-            && newMembers[1] == request.auth.uid
-            && request.resource.data.status == 'playing')
-          || (oldMembers.size() == 2 && !freshMember(oldMembers[0]) && freshMember(oldMembers[1])
-            && !(request.auth.uid in oldMembers)
-            && newMembers.size() == 2 && newMembers[0] == oldMembers[1]
-            && newMembers[1] == request.auth.uid
-            && request.resource.data.status == 'playing')
-          || (oldMembers.size() == 2 && request.auth.uid in oldMembers
-            && ((oldMembers[0] == request.auth.uid && !freshMember(oldMembers[1]))
-              || (oldMembers[1] == request.auth.uid && !freshMember(oldMembers[0])))
-            && newMembers.size() == 1 && newMembers[0] == request.auth.uid
-            && request.resource.data.status == 'waiting')
+          (changed.hasOnly(['memberActivity'])
+            && request.resource.data.memberActivity[request.auth.uid] is timestamp)
+          || (changed.hasOnly(['found', 'foundAt', 'status'])
+            && resource.data.status == 'playing'
+            && resource.data.found == false
+            && request.resource.data.found == true
+            && request.resource.data.foundAt is timestamp
+            && ((resource.data.round == 10 && request.resource.data.status == 'finished')
+              || (resource.data.round < 10 && request.resource.data.status == 'playing')))
         );
     }
 
@@ -80,26 +77,12 @@ service cloud.firestore {
         && request.resource.data.members.size() == 1
         && request.resource.data.members[0] == request.auth.uid
         && request.resource.data.status == 'waiting'
-        && request.resource.data.round == 0;
+        && request.resource.data.round == 0
+        && request.resource.data.found == false;
       allow update: if validStage(stageId) && (
         isHost()
         || reclaimStaleSeat(stageId)
-        || (hasGuestAccess() && (
-          (request.auth.uid in resource.data.members
-            && request.resource.data.members == resource.data.members)
-          || (stageOpen(stageId)
-            && resource.data.members.size() == 1
-            && request.resource.data.members.size() == 2
-            && request.resource.data.members[0] == resource.data.members[0]
-            && request.resource.data.members[1] == request.auth.uid
-            && !(request.auth.uid in resource.data.members))
-        ))
-        || (signedIn() && request.auth.uid in resource.data.members
-          && resource.data.members.size() == 2
-          && request.resource.data.members.size() == 1
-          && resource.data.members.hasAll(request.resource.data.members)
-          && !(request.auth.uid in request.resource.data.members)
-          && request.resource.data.status == 'waiting')
+        || updateOwnSoloStage()
       );
       allow delete: if validStage(stageId) && (
         isHost()

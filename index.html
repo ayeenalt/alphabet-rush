@@ -4,27 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111729">
-  <meta name="description" content="A two-player alphabet search race across 35 locked stages.">
+  <meta name="description" content="A teacher-led letter hunt across 35 stages.">
   <title>Alphabet Rush — Letter Dash</title>
-  <link rel="stylesheet" href="style.css?v=20261218-hoststart8">
+  <link rel="stylesheet" href="style.css?v=20261219-solohunt1">
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="firebase-config.js?v=20261218-boardstable1"></script>
-  <script defer src="script.js?v=20261219-manualnext1"></script>
+  <script defer src="script.js?v=20261219-solohunt1"></script>
 </head>
 <body>
   <main class="app">
     <header class="hero">
-      <div class="eyebrow"><span class="live-dot"></span> TWO PLAYER ARCADE</div>
+      <div class="eyebrow"><span class="live-dot"></span> CLASS LETTER HUNT</div>
       <h1>Alphabet <span>Rush!</span></h1>
-      <p>Choose a stage. Two players race to circle the letter.</p>
+      <p>Choose a stage and find the letter the teacher calls.</p>
       <div id="connection" class="connection" role="status">Connecting to Firebase…</div>
     <div id="host-controls" class="host-controls">
       <div id="host-qr-card" class="host-qr" hidden><span id="host-qr-label">All-stages guest QR<br>(create a link to begin)</span><div id="host-qr">No link</div></div>
       <button id="create-guest-link" class="host-action" type="button" hidden>New 1-hour link for all stages</button>
-      <button id="start-rush" class="host-action primary" type="button" hidden>Start popup letters</button>
+      <button id="start-rush" class="host-action primary" type="button" hidden>Start letter hunt</button>
       <button id="restart-stages" class="host-action danger-action" type="button" hidden>Restart all stages</button>
       <button id="lock-stage" class="host-action" type="button" disabled hidden>Lock stage</button>
       <button id="teacher-mode" class="host-action teacher-action" type="button" aria-pressed="false">Teacher mode</button>
@@ -35,31 +35,33 @@
     <form id="teacher-login" class="teacher-login" hidden><strong>Teacher sign in</strong><label for="teacher-email">Teacher email</label><input id="teacher-email" type="email" autocomplete="username" required><label for="teacher-password">Password</label><input id="teacher-password" type="password" autocomplete="current-password" required><p id="teacher-error" role="alert" hidden></p><button class="primary" type="submit">Sign in</button></form>
     </header>
 
-    <section id="host-target-screen" class="host-target-screen" aria-label="Live targets by stage" hidden>
-      <div class="host-target-heading"><div><span class="eyebrow">HOST CONTROL</span><h2>Live target letters</h2></div><span id="host-game-status">Waiting for stages</span><button id="next-letter" class="host-action primary" type="button" disabled hidden>Next letter</button></div>
+    <section id="host-target-screen" class="host-target-screen" aria-label="Teacher letter control" hidden>
+      <div class="host-target-heading"><div><span class="eyebrow">HOST CONTROL</span><h2>Live target letter</h2></div><span id="host-game-status">Waiting for stages</span></div>
       <div id="host-target-grid" class="host-target-grid"><p>Start the class to see target letters for active stages.</p></div>
+      <button id="next-letter" class="host-action primary" type="button" disabled hidden>Next letter</button>
     </section>
 
     <section id="lobby" class="lobby">
-      <div class="section-heading"><div><h2>Choose a stage</h2><p>Each stage locks when its two player seats are full.</p></div><span class="stage-count">35 STAGES</span></div>
+      <div class="section-heading"><div><h2>Choose a stage</h2><p>Back keeps your seat reserved. Choose YOUR STAGE to return; use Leave stage to free it.</p></div><span class="stage-count">35 STAGES</span></div>
       <div id="stage-grid" class="stage-grid" aria-label="35 game stages"></div>
     </section>
 
     <section id="room" class="room" hidden>
-      <div class="room-top"><button id="back" class="quiet" type="button">← All stages</button><div><span id="room-stage">STAGE 1</span><span id="room-seats">1 / 2 PLAYERS</span></div><button id="leave" class="quiet" type="button">Leave stage</button></div>
-      <div id="waiting" class="waiting" hidden><span class="waiting-pulse"></span><strong>Waiting for Player 2</strong><p>Share the all-stages guest link from the teacher controls.</p></div>
+      <div class="room-top"><button id="back" class="quiet" type="button">← Back to stages</button><div><span id="room-stage">STAGE 1</span><span id="room-seats">1 / 1 STUDENT</span></div><button id="leave" class="quiet" type="button">Leave stage</button></div>
+      <div id="waiting" class="waiting" hidden><span class="waiting-pulse"></span><strong>Waiting for the teacher</strong><p>The teacher will start the letter hunt.</p></div>
       <section id="game" hidden>
         <div id="player-game-screen">
-        <section class="arena" aria-label="Player scores">
-          <div class="score-card red-card"><span class="player-label"><i></i> PLAYER 1 · RED</span><strong id="score1">0</strong><small>POINTS</small></div>
-          <div class="score-card blue-card"><span class="player-label"><i></i> PLAYER 2 · BLUE</span><strong id="score2">0</strong><small>POINTS</small></div>
-        </section>
-        <p id="message" class="howto" aria-live="polite">Circle the target letter called by the teacher.</p>
-        <section class="boards" aria-label="Shared letter board"><article class="player-board shared-board"><div class="board-heading"><h2>Shared letter field</h2><span class="board-tag">CIRCLE THE TARGET</span></div><div id="board" class="board"><canvas id="ink" aria-label="Draw a circle around the target letter"></canvas></div></article></section>
+        <div class="target-popup">
+          <div class="round-meta"><span>LETTER <strong id="round-number">1</strong></span><span>OF 10</span></div>
+          <span class="target-label">FIND THIS LETTER</span>
+          <strong id="target">?</strong>
+          <p id="message" aria-live="polite">Find and circle this letter on the board.</p>
+        </div>
+        <section class="boards" aria-label="Letter hunt board"><article class="player-board shared-board"><div class="board-heading"><h2>Find the called letter</h2><span class="board-tag">LETTER HUNT</span></div><div id="board" class="board"><canvas id="ink" aria-label="Circle the letter the teacher called"></canvas></div></article></section>
         </div>
       </section>
     </section>
-    <footer>35 locked stages <b>•</b> 2 players per stage <b>•</b> 10 rounds</footer>
+    <footer>35 stages <b>•</b> 1 student per stage <b>•</b> 10 letters</footer>
   </main>
 </body>
 </html>

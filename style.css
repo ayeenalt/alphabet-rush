@@ -7,7 +7,7 @@
 /* Both players can reach every letter; each letter has red and blue tap zones. */
 .letter{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;display:grid;place-items:center;font-size:clamp(11px,var(--font-size),27px);background:linear-gradient(90deg,#ff5c6828 0 50%,#58a6ff28 50%);border:1px solid #ffffff14;border-radius:11px;touch-action:manipulation}.letter:hover:not(:disabled){background:linear-gradient(90deg,#ff5c6875 0 50%,#58a6ff75 50%)}.letter.found{background:color-mix(in srgb,var(--win) 38%,#111729);outline:2px solid var(--win);border-color:var(--win)}.red-instruction{color:#ff7580}.blue-instruction{color:#76b7ff}.howto span{margin:0 7px;color:#67748e}@media(max-width:650px){.shared-board .board{aspect-ratio:1.1/1;min-height:300px}.letter{width:38px;height:38px;min-width:38px;min-height:38px;border-radius:9px}.howto{line-height:1.6}}
 
-/* Keep every scattered glyph white; player colors are reserved for score and winner feedback. */
+/* Keep every scattered glyph white; the found-letter ring uses the class accent. */
 .letter{color:#fff!important;background:transparent;border:0;box-shadow:none}.letter:hover:not(:disabled){background:#ffffff12}.letter.found{background:color-mix(in srgb,var(--win) 28%,transparent);outline:3px solid var(--win);border:0}.letter:disabled{color:#fff}
 
 
@@ -53,4 +53,7 @@
 .host-target-card strong{font-family:'Comic Sans MS','Comic Sans','Chalkboard SE','Comic Neue',cursive;font-size:clamp(10rem,13vw,13rem);line-height:1;overflow:hidden}
 @media(max-width:650px){.host-target-card strong{font-size:10rem}}
 @media(max-width:650px){.room .arena{gap:8px}.room .score-card{min-height:78px;padding:10px 4px}.room .target-popup{width:min(220px,100%);padding:9px 12px 11px}.target-popup #target{width:70px;height:70px;font-size:2.9rem}.room .shared-board .board{aspect-ratio:1.1/1;min-height:300px}}
+
+.host-target-grid{grid-template-columns:minmax(0,460px)}.host-class-prompt{width:min(460px,100%)}.host-class-prompt .host-prompt-controls{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:14px}.host-class-prompt .host-prompt-controls strong{width:clamp(170px,16vw,220px);height:clamp(170px,16vw,220px);font-size:clamp(8rem,12vw,11rem)}.host-class-prompt #next-letter{min-width:110px;white-space:nowrap}.host-stage-progress{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.host-stage-progress span{padding:7px 9px;border:1px solid #ffffff20;border-radius:8px;color:#c9f36a;font:.62rem 'DM Mono',monospace;letter-spacing:.04em}
+@media(max-width:650px){.host-target-grid{grid-template-columns:minmax(0,1fr);justify-items:center}.host-class-prompt{width:min(290px,100%)}.host-class-prompt .host-prompt-controls{flex-direction:column;gap:10px}.host-class-prompt .host-prompt-controls strong{width:190px;height:190px;font-size:9rem}}
 

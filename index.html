@@ -6,13 +6,13 @@
   <meta name="theme-color" content="#111729">
   <meta name="description" content="A teacher-led letter hunt across 35 stages.">
   <title>Alphabet Rush — Letter Dash</title>
-  <link rel="stylesheet" href="style.css?v=20261219-autonext1">
+  <link rel="stylesheet" href="style.css?v=20261219-levels1">
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="firebase-config.js?v=20261218-boardstable1"></script>
-  <script defer src="script.js?v=20261219-autonext1"></script>
+  <script defer src="script.js?v=20261219-levels1"></script>
 </head>
 <body>
   <main class="app">
@@ -51,16 +51,19 @@
       <section id="game" hidden>
         <div id="player-game-screen">
         <div class="target-popup">
-          <div class="round-meta"><span>LETTER <strong id="round-number">1</strong></span><span>OF 10</span></div>
-          <span class="target-label">FIND THIS LETTER</span>
+          <div class="round-meta"><span>LEVEL <strong id="level-number">1</strong></span><span>LETTER <strong id="round-number">1</strong> OF <strong id="round-total">4</strong></span></div>
+          <span id="target-label" class="target-label">FIND THIS LETTER</span>
           <strong id="target">?</strong>
+          <strong id="completion-message" class="completion-message" hidden>All 3 levels complete!</strong>
           <p id="message" aria-live="polite">Find and circle this letter on the board.</p>
+          <button id="play-again" class="primary" type="button" hidden>Play again</button>
         </div>
-        <section class="boards" aria-label="Letter hunt board"><article class="player-board shared-board"><div class="board-heading"><h2>Find the called letter</h2><span class="board-tag">LETTER HUNT</span></div><div id="board" class="board"><canvas id="ink" aria-label="Circle the letter the teacher called"></canvas></div></article></section>
+        <section class="boards" aria-label="Letter hunt board"><article class="player-board shared-board"><div class="board-heading"><h2>Find the popup letter</h2><span class="board-tag">LETTER HUNT</span></div><div id="board" class="board"><canvas id="ink" aria-label="Circle the letter shown in the popup"></canvas></div></article></section>
         </div>
       </section>
     </section>
-    <footer>35 stages <b>•</b> 1 student per stage <b>•</b> 10 letters</footer>
+    <footer>35 stages <b>•</b> 1 student per stage <b>•</b> 3 levels · 24 letters</footer>
   </main>
+  <div id="confetti" class="confetti" aria-hidden="true"></div>
 </body>
 </html>

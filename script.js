@@ -1,6 +1,7 @@
 (() => {
   'use strict';
-  const STAGES = 35, ROUNDS = 10, COUNT = 60, ABC = 'abcdefghijklmnopqrstuvwxyz', PRESENCE_MS = 90000;
+  const LEVELS = [4, 8, 12], TOTAL_LETTERS = LEVELS.reduce((sum, count) => sum + count, 0);
+  const STAGES = 35, COUNT = 60, ABC = 'abcdefghijklmnopqrstuvwxyz', PRESENCE_MS = 90000;
   const $ = id => document.getElementById(id);
   const board = $('board'), canvas = $('ink'), ctx = canvas.getContext('2d');
   const lobby = $('lobby'), room = $('room'), game = $('game'), waiting = $('waiting');
@@ -9,9 +10,18 @@
   let data = null, globalGame = null, startingGlobalGame = false, hostSessionInitialized = false, locks = {}, stageDocs = {}, stageListeners = [], roomListener = null, locksListener = null, lobbyListener = null;
   const startingStages = new Set();
   const seatRecoveryAttempts = new Set();
-  let points = [], canDraw = false, renderedRound = 0, guestTimer = 0, guestExpiry = 0, inviteTimer = 0, heartbeatTimer = 0;
+  let points = [], canDraw = false, renderedRound = 0, guestTimer = 0, guestExpiry = 0, inviteTimer = 0, heartbeatTimer = 0, confettiTimer = 0;
   const key = n => 'stage-' + String(n).padStart(2, '0');
   const title = n => 'Stage ' + String(n).padStart(2, '0');
+  function levelProgress(round) {
+    let lettersBefore = 0;
+    for (let i = 0; i < LEVELS.length; i++) {
+      if (round <= lettersBefore + LEVELS[i]) return {level: i + 1, letter: round - lettersBefore, total: LEVELS[i]};
+      lettersBefore += LEVELS[i];
+    }
+    const last = LEVELS.length - 1;
+    return {level: LEVELS.length, letter: LEVELS[last], total: LEVELS[last]};
+  }
   const presenceFresh = stamp => { const at = stamp?.toMillis?.(); return Number.isFinite(at) && Date.now() - at < PRESENCE_MS; };
   const liveMembers = d => (d?.members || []).filter(member => presenceFresh(d.memberActivity?.[member]));
   // A backgrounded mobile tab can miss heartbeats. Keep its solo seat during play.
@@ -196,7 +206,10 @@
       }
       const gameChanged = !previous || previous.round !== data.round || previous.status !== data.status
         || previous.target !== data.target || previous.found !== data.found;
-      if (started && gameChanged) renderGame(); updateHostBar(); updateHostTargetGrid();
+      const completedNow = started && data.status === 'finished' && previous?.status !== 'finished';
+      if (started && gameChanged) renderGame();
+      if (completedNow && !host) celebrate();
+      updateHostBar(); updateHostTargetGrid();
       if (!host && activeMembers.length === 1 && data.status === 'waiting'
         && globalGame?.gameStatus === 'playing' && globalGame.gameSessionId) startStageForSession(id, globalGame.gameSessionId);
       say('Connected · ' + title(Number(id.slice(-2))));
@@ -255,7 +268,9 @@
       const card = document.createElement('article'); card.className = 'host-target-card';
       const name = document.createElement('span'); name.textContent = title(Number(id.slice(-2)));
       const round = document.createElement('small');
-      round.textContent = stage.status === 'finished' ? 'COMPLETE' : 'LETTER ' + stage.round + ' / ' + ROUNDS;
+      const progress = levelProgress(stage.round || 1);
+      round.textContent = stage.status === 'finished' ? 'COMPLETE'
+        : 'LEVEL ' + progress.level + ' · LETTER ' + progress.letter + ' / ' + progress.total;
       const letter = document.createElement('strong'); letter.textContent = stage.target || '?';
       card.append(name, round, letter); grid.append(card);
     }
@@ -512,9 +527,16 @@
 
   function renderGame() {
     $('player-game-screen').hidden = host;
-    $('round-number').textContent = data.round || 1;
+    const round = Number(data.round || 1), progress = levelProgress(round), completed = data.status === 'finished';
+    $('level-number').textContent = progress.level;
+    $('round-number').textContent = progress.letter;
+    $('round-total').textContent = progress.total;
     $('target').textContent = data.target || '?';
-    $('message').textContent = data.status === 'finished' ? 'You found all 10 letters. Great work!'
+    $('target-label').hidden = completed;
+    $('target').hidden = completed;
+    $('completion-message').hidden = !completed;
+    $('play-again').hidden = !completed;
+    $('message').textContent = completed ? 'You found all 24 letters. Great work!'
       : data.round > renderedRound && renderedRound > 0 ? 'Found it! Here is your next letter.'
       : 'Find and circle the letter shown.';
     board.querySelectorAll('.letter').forEach(el => el.remove());
@@ -524,7 +546,7 @@
     });
     resizeCanvas(); canDraw = !host && seat === 0 && data.status === 'playing' && data.found !== true; canvas.classList.toggle('drawing-disabled', !canDraw);
     if (data.found === true) drawFoundRing();
-    renderedRound = data.round || 1;
+    renderedRound = round;
   }
 
   function point(e) { const r = canvas.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; }
@@ -550,7 +572,7 @@
     try { await db.runTransaction(async tx => {
       const snap = await tx.get(ref); if (!snap.exists) return; const latest = snap.data();
       if (latest.status !== 'playing' || latest.round !== roundNo || latest.found === true) return;
-      if (roundNo === ROUNDS) {
+      if (roundNo === TOTAL_LETTERS) {
         tx.update(ref, {found: true, foundAt: firebase.firestore.FieldValue.serverTimestamp(), status: 'finished'});
         return;
       }
@@ -558,6 +580,43 @@
       tx.update(ref, {round: roundNo + 1, target: next.target, letters: next.letters,
         found: false, foundAt: null, status: 'playing'});
     }); } catch (e) { say('Could not mark the letter found: ' + e.message, true); }
+  }
+  async function playAgain() {
+    if (!guest || !stageId || data?.status !== 'finished') return;
+    const stageRef = db.collection('stages').doc(stageId), lobbyRef = db.collection('settings').doc('lobby');
+    try {
+      await db.runTransaction(async tx => {
+        const [stageSnap, lobbySnap] = await Promise.all([tx.get(stageRef), tx.get(lobbyRef)]);
+        if (!stageSnap.exists || !lobbySnap.exists) throw new Error('The stage or class is no longer available.');
+        const stage = stageSnap.data(), lobbyData = lobbySnap.data();
+        if (lobbyData.active !== true || lobbyData.gameStatus !== 'playing'
+          || lobbyData.gameSessionId !== stage.globalSessionId) {
+          throw new Error('The teacher has ended the alphabet hunt.');
+        }
+        if (stage.status !== 'finished' || stage.members?.[0] !== uid) {
+          throw new Error('This stage is not ready to replay.');
+        }
+        const first = newRound();
+        tx.update(stageRef, {round: 1, target: first.target, letters: first.letters,
+          found: false, foundAt: null, status: 'playing'});
+      });
+    } catch (e) { say('Could not start another playthrough: ' + e.message, true); }
+  }
+  function celebrate() {
+    const layer = $('confetti'), colors = ['#c9f36a', '#ff5c68', '#58a6ff', '#ffd166', '#f7aef8'];
+    layer.replaceChildren();
+    for (let i = 0; i < 80; i++) {
+      const piece = document.createElement('span'); piece.className = 'confetti-piece';
+      piece.style.left = Math.random() * 100 + '%';
+      piece.style.backgroundColor = colors[i % colors.length];
+      piece.style.setProperty('--fall-duration', (2 + Math.random() * 1.8) + 's');
+      piece.style.setProperty('--fall-delay', Math.random() * .35 + 's');
+      piece.style.setProperty('--fall-drift', (Math.random() * 220 - 110) + 'px');
+      piece.style.setProperty('--spin', Math.random() * 1080 + 'deg');
+      layer.append(piece);
+    }
+    clearTimeout(confettiTimer);
+    confettiTimer = setTimeout(() => layer.replaceChildren(), 4500);
   }
   function drawFoundRing() {
     const item = data.letters.find(v => v.char === data.target); if (!item) return; const r = board.getBoundingClientRect();
@@ -602,6 +661,7 @@
   $('lock-stage').addEventListener('click', toggleLock); $('clear-stage').addEventListener('click', clearStage); $('end-class').addEventListener('click', endClass);
   $('start-rush').addEventListener('click', startRush);
   $('restart-stages').addEventListener('click', restartAllStages);
+  $('play-again').addEventListener('click', playAgain);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') refreshPlayerPresence();
   });

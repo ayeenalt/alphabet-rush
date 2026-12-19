@@ -32,7 +32,9 @@
 .room .target-popup{width:min(260px,100%);margin:12px auto 14px;padding:11px 16px 13px;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;background:#1b2339e8;border:1px solid #ffffff18;border-radius:18px;box-shadow:0 12px 30px #0002}
 .target-popup .round-meta{width:100%;margin-bottom:5px}
 .target-popup .target-label{max-width:none;text-align:center;font-size:.62rem;color:#aeb8cc}
-.target-popup #target{display:grid;place-items:center;width:86px;height:86px;border:2px solid #f1f1ef;border-radius:50%;background:#f1f1ef;color:#111729;font:700 3.5rem/1 'DM Mono',monospace;text-shadow:none}
+.target-popup #target{display:grid;place-items:center;width:86px;height:86px;border:2px solid #f1f1ef;border-radius:50%;background:#f1f1ef;color:#111729;font:700 3.5rem/1 'Comic Sans MS','Comic Sans','Chalkboard SE','Comic Neue',cursive;text-shadow:none}
+.target-popup .completion-message{color:var(--lime);font:700 1.2rem/1.3 'Comic Sans MS','Comic Sans','Chalkboard SE','Comic Neue',cursive}
+.target-popup #play-again{margin-top:5px}
 .target-popup p{min-height:1.2em;margin:3px 0 0;color:#d4d9e5;font-size:.78rem}
 .room .arena{width:min(760px,100%);grid-template-columns:1fr 1fr;gap:14px;margin:0 auto 14px}
 .room .score-card{min-height:95px}
@@ -53,4 +55,6 @@
 .host-target-card strong{font-family:'Comic Sans MS','Comic Sans','Chalkboard SE','Comic Neue',cursive;font-size:clamp(10rem,13vw,13rem);line-height:1;overflow:hidden}
 @media(max-width:650px){.host-target-card strong{font-size:10rem}}
 @media(max-width:650px){.room .arena{gap:8px}.room .score-card{min-height:78px;padding:10px 4px}.room .target-popup{width:min(220px,100%);padding:9px 12px 11px}.target-popup #target{width:70px;height:70px;font-size:2.9rem}.room .shared-board .board{aspect-ratio:1.1/1;min-height:300px}}
+
+.confetti{position:fixed;inset:0;z-index:1000;overflow:hidden;pointer-events:none}.confetti-piece{position:absolute;top:-14px;width:9px;height:14px;opacity:.95;animation:confetti-fall var(--fall-duration) ease-in var(--fall-delay) forwards}@keyframes confetti-fall{to{transform:translate3d(var(--fall-drift),105vh,0) rotate(var(--spin));opacity:.45}}@media(prefers-reduced-motion:reduce){.confetti-piece{animation-duration:1ms}}
 

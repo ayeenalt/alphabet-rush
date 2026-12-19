@@ -36,7 +36,7 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outl
 
 .page { width: min(760px, 100%); margin: 0 auto; }
 .masthead { text-align: center; margin: 4px auto 20px; }
-.activity-links { display: flex; justify-content: center; margin: 12px auto 0; }
+.activity-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 12px auto 0; }
 .activity-link {
   display: inline-flex;
   align-items: center;

@@ -14,6 +14,10 @@ Open `/christmas-matching/` on the hosted site and sign in with the teacher acco
 
 Open `/penguin-fish-chase/` and sign in with the teacher account to create a one-hour student link. Share the same link with the class; each student's device independently shuffles the 15 Christmas clues and keeps guesses only in that browser. Students can guess using the on-screen alphabet or a physical keyboard. The penguin moves closer after each wrong letter; six wrong guesses reveal the word. Students can restart and play again until the link expires. No scores or answers are saved.
 
+## Christmas Missing Letters
+
+Open `/christmas-missing-letters/` and sign in with the teacher account to create a one-hour student link. Each student's browser independently shuffles the 15 picture clues and keeps answers locally. Students select blank slots, enter letters with the on-screen or physical keyboard, and check their spelling. They can erase, clear, and restart as often as they like until the link expires. No scores or answers are saved.
+
 ## Firebase setup
 
 This folder is connected to project `alphabet-rush-868a5`. Enable Anonymous and Email/Password sign-in, create a Firestore database, and configure a teacher account. Set that account's UID in `firebase-config.js` and replace `SET_TEACHER_AUTH_UID` in `firestore.rules` with the same UID. Then deploy with:

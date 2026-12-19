@@ -83,7 +83,7 @@ function renderQuestion() {
   const item = items[itemIndex];
   const optionWords = shuffled([
     item.word,
-    ...shuffled(items.filter((_, index) => index !== itemIndex).map((other) => other.word)).slice(0, 4)
+    ...shuffled(items.filter((_, index) => index !== itemIndex).map((other) => other.word)).slice(0, 2)
   ]);
   answered = false;
   hintCount = 0;

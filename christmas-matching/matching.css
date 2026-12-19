@@ -126,15 +126,15 @@ h1 span { color: var(--green); }
   align-items: center;
   justify-content: center;
   gap: 7px;
-  width: min(56%, 230px);
+  width: min(68%, 280px);
   min-width: 130px;
-  min-height: 50px;
-  padding: 9px 10px;
+  min-height: 60px;
+  padding: 10px 14px;
   border: 2px solid #efc95f;
   border-radius: 14px 14px 18px 18px;
   color: white;
   background: linear-gradient(145deg, #c23a4e, #8e1e33);
-  font-size: clamp(1rem, 4vw, 1.35rem);
+  font-size: clamp(1.25rem, 5.6vw, 1.8rem);
   font-weight: 800;
   box-shadow: 0 5px 0 #702030, 0 8px 13px #62202c30;
   cursor: pointer;
@@ -167,7 +167,7 @@ footer span { padding: 0 5px; color: var(--red); }
   .masthead { margin-bottom: 14px; }
   .game-top { flex-wrap: wrap; }
   .countdown { order: 3; width: 100%; text-align: left; }
-  .choice { width: min(78%, 240px); }
+  .choice { width: min(90%, 280px); }
   .hint-controls { flex-direction: column; gap: 7px; }
   .share-panel label { flex-direction: column; gap: 3px; }
   .share-row { flex-direction: column; }

@@ -6,20 +6,20 @@
   <meta name="theme-color" content="#111729">
   <meta name="description" content="A teacher-led letter hunt across 35 stages.">
   <title>Alphabet Rush — Letter Dash</title>
-  <link rel="stylesheet" href="style.css?v=20261219-solohunt1">
+  <link rel="stylesheet" href="style.css?v=20261219-autonext1">
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="firebase-config.js?v=20261218-boardstable1"></script>
-  <script defer src="script.js?v=20261219-solohunt1"></script>
+  <script defer src="script.js?v=20261219-autonext1"></script>
 </head>
 <body>
   <main class="app">
     <header class="hero">
       <div class="eyebrow"><span class="live-dot"></span> CLASS LETTER HUNT</div>
       <h1>Alphabet <span>Rush!</span></h1>
-      <p>Choose a stage and find the letter the teacher calls.</p>
+      <p>Choose a stage and find the letter shown in the popup.</p>
       <div id="connection" class="connection" role="status">Connecting to Firebase…</div>
     <div id="host-controls" class="host-controls">
       <div id="host-qr-card" class="host-qr" hidden><span id="host-qr-label">All-stages guest QR<br>(create a link to begin)</span><div id="host-qr">No link</div></div>
@@ -36,9 +36,8 @@
     </header>
 
     <section id="host-target-screen" class="host-target-screen" aria-label="Teacher letter control" hidden>
-      <div class="host-target-heading"><div><span class="eyebrow">HOST CONTROL</span><h2>Live target letter</h2></div><span id="host-game-status">Waiting for stages</span></div>
+      <div class="host-target-heading"><div><span class="eyebrow">HOST CONTROL</span><h2>Live target letters</h2></div><span id="host-game-status">Waiting for stages</span></div>
       <div id="host-target-grid" class="host-target-grid"><p>Start the class to see target letters for active stages.</p></div>
-      <button id="next-letter" class="host-action primary" type="button" disabled hidden>Next letter</button>
     </section>
 
     <section id="lobby" class="lobby">

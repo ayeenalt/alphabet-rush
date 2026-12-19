@@ -59,13 +59,25 @@ service cloud.firestore {
         && (
           (changed.hasOnly(['memberActivity'])
             && request.resource.data.memberActivity[request.auth.uid] is timestamp)
+          || (changed.hasOnly(['round', 'target', 'letters', 'found', 'foundAt', 'status'])
+            && resource.data.status == 'playing'
+            && resource.data.found == false
+            && resource.data.round < 10
+            && request.resource.data.round == resource.data.round + 1
+            && request.resource.data.target is string
+            && request.resource.data.target.matches('^[a-z]$')
+            && request.resource.data.letters is list
+            && request.resource.data.letters.size() == 60
+            && request.resource.data.found == false
+            && request.resource.data.foundAt == null
+            && request.resource.data.status == 'playing')
           || (changed.hasOnly(['found', 'foundAt', 'status'])
             && resource.data.status == 'playing'
             && resource.data.found == false
+            && resource.data.round == 10
             && request.resource.data.found == true
             && request.resource.data.foundAt is timestamp
-            && ((resource.data.round == 10 && request.resource.data.status == 'finished')
-              || (resource.data.round < 10 && request.resource.data.status == 'playing')))
+            && request.resource.data.status == 'finished')
         );
     }
 

@@ -95,11 +95,17 @@ function renderQuestion() {
   currentPicture.src = `images/${item.image}`;
   $('#picture-count').textContent = `PICTURE ${step + 1} OF ${items.length}`;
   $('#instruction').textContent = 'Click or tap the matching word on a moving sleigh!';
+  $('#instruction').hidden = false;
+  $('#answer-reveal').hidden = true;
+  $('#answer-reveal').textContent = '';
+  $('#game-stage').classList.remove('is-answered');
   $('#feedback').textContent = 'Choose the matching word.';
+  $('#feedback').hidden = false;
   $('#next').hidden = false;
   $('#next').disabled = true;
   $('#complete-panel').hidden = true;
   $('#hint-controls').hidden = false;
+  $('#choices').hidden = false;
   updateHintStatus();
 
   choices.forEach((button, index) => {
@@ -277,9 +283,14 @@ function selectAnswer(button, correct) {
   hintCount = MAX_HINTS;
   drawPixelatedPicture();
   updateHintStatus();
-  button.classList.add('correct');
   choices.forEach((choice) => { choice.disabled = true; });
-  $('#feedback').textContent = 'Correct! You found the matching word.';
+  $('#choices').hidden = true;
+  $('#hint-controls').hidden = true;
+  $('#instruction').hidden = true;
+  $('#answer-reveal').textContent = `Answer: ${button.textContent}`;
+  $('#answer-reveal').hidden = false;
+  $('#game-stage').classList.add('is-answered');
+  $('#feedback').hidden = true;
   $('#next').disabled = false;
 }
 
@@ -308,6 +319,7 @@ function finishActivity() {
   const context = $('#picture').getContext('2d');
   context.clearRect(0, 0, $('#picture').width, $('#picture').height);
   currentPicture = null;
+  $('#answer-reveal').hidden = true;
   $('#choices').hidden = true;
   $('#hint-controls').hidden = true;
   $('#feedback').textContent = '';

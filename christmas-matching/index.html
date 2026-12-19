@@ -6,20 +6,20 @@
   <meta name="theme-color" content="#b51f37">
   <meta name="description" content="A festive Christmas picture and word matching activity.">
   <title>Christmas Picture &amp; Word Match</title>
-  <link rel="stylesheet" href="matching.css?v=20261219-3">
+  <link rel="stylesheet" href="matching.css?v=20261219-6">
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script defer src="../firebase-config.js"></script>
-  <script defer src="matching.js?v=20261219-3"></script>
+  <script defer src="matching.js?v=20261219-6"></script>
 </head>
 <body>
   <main class="page">
     <header class="masthead">
       <p class="eyebrow">A FESTIVE CLASSROOM ACTIVITY</p>
       <h1>Christmas <span>Picture Match</span></h1>
-      <p class="intro">Look at each picture and choose its matching word from five choices.</p>
+      <p class="intro">Look at each picture and catch its matching word!</p>
     </header>
 
     <section id="teacher-view" class="panel teacher-view" hidden>
@@ -64,7 +64,7 @@
         <button id="restart" class="button quiet-button" type="button">Start over</button>
       </div>
       <p class="play-note">Play as many times as you like until this link expires.</p>
-      <p id="instruction" class="instruction">Choose the word that matches this picture.</p>
+      <p id="instruction" class="instruction">Click or tap the matching word as it moves!</p>
       <div class="picture-frame">
         <canvas id="picture" width="360" height="360" role="img" aria-label="Pixelated Christmas mystery picture"></canvas>
       </div>
@@ -72,7 +72,7 @@
         <button id="reveal-hint" class="button hint-button" type="button">Reveal a hint</button>
         <span id="hint-status" role="status" aria-live="polite">Picture hidden · 0 of 4 hints used</span>
       </div>
-      <div id="choices" class="choices" role="group" aria-label="Choose the matching word">
+      <div id="choices" class="choices" role="group" aria-label="Click or tap to catch the matching word">
         <button class="choice" type="button"></button>
         <button class="choice" type="button"></button>
         <button class="choice" type="button"></button>

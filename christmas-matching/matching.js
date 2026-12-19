@@ -31,6 +31,10 @@ let step = 0;
 let answered = false;
 let hintCount = 0;
 let currentPicture;
+let choiceMotion = [];
+let animationFrame = 0;
+let lastAnimationTime = 0;
+let keyboardNavigation = false;
 let joining = false;
 let anonymousSignInPending = false;
 let countdownTimer;
@@ -41,6 +45,7 @@ function showOnly(id) {
 }
 
 function showLinkMessage(title, message) {
+  stopChoiceMovement();
   $('#link-message-title').textContent = title;
   $('#link-message-copy').textContent = message;
   showOnly('#link-message');
@@ -89,7 +94,7 @@ function renderQuestion() {
   };
   currentPicture.src = `images/${item.image}`;
   $('#picture-count').textContent = `PICTURE ${step + 1} OF ${items.length}`;
-  $('#instruction').textContent = 'Choose the matching word from five choices.';
+  $('#instruction').textContent = 'Click or tap the matching word on a moving sleigh!';
   $('#feedback').textContent = 'Choose the matching word.';
   $('#next').hidden = false;
   $('#next').disabled = true;
@@ -103,6 +108,7 @@ function renderQuestion() {
     button.disabled = false;
     button.onclick = () => selectAnswer(button, optionWords[index] === item.word);
   });
+  startChoiceMovement();
 }
 
 function drawPixelatedPicture() {
@@ -150,6 +156,110 @@ function updateHintStatus() {
     : `Picture hidden · ${hintCount} of ${MAX_HINTS} hints used`;
 }
 
+function pauseChoiceMovement() {
+  if (animationFrame) window.cancelAnimationFrame(animationFrame);
+  animationFrame = 0;
+  lastAnimationTime = 0;
+}
+
+function resumeChoiceMovement() {
+  const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (choiceMotion.length && !animationFrame && !answered && !reducedMotion) {
+    animationFrame = window.requestAnimationFrame(moveChoiceCards);
+  }
+}
+
+function stopChoiceMovement() {
+  pauseChoiceMovement();
+  choiceMotion = [];
+}
+
+function moveChoiceCards(timestamp) {
+  if (!choiceMotion.length) return;
+  if (!lastAnimationTime) lastAnimationTime = timestamp;
+  const delta = Math.min((timestamp - lastAnimationTime) / 1000, 0.05);
+  lastAnimationTime = timestamp;
+
+  choiceMotion.forEach((card) => {
+    let nextX = card.x + card.vx * delta;
+    let nextY = card.y + card.vy * delta;
+    if (nextX < 0) {
+      nextX = 0;
+      card.vx = Math.abs(card.vx);
+    } else if (nextX > card.maxX) {
+      nextX = card.maxX;
+      card.vx = -Math.abs(card.vx);
+    }
+    if (nextY < 0) {
+      nextY = 0;
+      card.vy = Math.abs(card.vy);
+    } else if (nextY > card.maxY) {
+      nextY = card.maxY;
+      card.vy = -Math.abs(card.vy);
+    }
+    const candidate = { ...card, x: nextX, y: nextY };
+    const collides = choiceMotion.some((other) => other !== card && cardsOverlap(candidate, other));
+    if (collides) {
+      card.vx *= -1;
+      card.vy *= -1;
+    } else {
+      card.x = nextX;
+      card.y = nextY;
+    }
+    card.button.style.transform = `translate(${card.x}px, ${card.y}px)`;
+  });
+  animationFrame = window.requestAnimationFrame(moveChoiceCards);
+}
+
+function cardsOverlap(first, second) {
+  const gap = 8;
+  return first.x < second.x + second.width + gap
+    && first.x + first.width + gap > second.x
+    && first.y < second.y + second.height + gap
+    && first.y + first.height + gap > second.y;
+}
+
+function startChoiceMovement() {
+  stopChoiceMovement();
+  const arena = $('#choices');
+  const laneHeight = arena.clientHeight / choices.length;
+  choiceMotion = choices.map((button, index) => {
+    const width = button.offsetWidth;
+    const height = button.offsetHeight;
+    const maxX = Math.max(0, arena.clientWidth - width);
+    const maxY = Math.max(0, arena.clientHeight - height);
+    const x = Math.random() * maxX;
+    const y = Math.min(maxY, index * laneHeight + (laneHeight - height) / 2);
+    button.style.left = '0px';
+    button.style.top = '0px';
+    button.style.transform = `translate(${x}px, ${y}px)`;
+    return {
+      button,
+      x,
+      y,
+      width,
+      height,
+      maxX,
+      maxY,
+      vx: (Math.random() < 0.5 ? -1 : 1) * (45 + Math.random() * 45),
+      vy: (Math.random() < 0.5 ? -1 : 1) * (35 + Math.random() * 40)
+    };
+  });
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  animationFrame = window.requestAnimationFrame(moveChoiceCards);
+}
+
+window.addEventListener('resize', () => {
+  const arena = $('#choices');
+  choiceMotion.forEach((card) => {
+    card.maxX = Math.max(0, arena.clientWidth - card.button.offsetWidth);
+    card.maxY = Math.max(0, arena.clientHeight - card.button.offsetHeight);
+    card.x = Math.min(card.x, card.maxX);
+    card.y = Math.min(card.y, card.maxY);
+    card.button.style.transform = `translate(${card.x}px, ${card.y}px)`;
+  });
+});
+
 function selectAnswer(button, correct) {
   if (linkExpiresAt && Date.now() >= linkExpiresAt) {
     updateCountdown();
@@ -159,9 +269,11 @@ function selectAnswer(button, correct) {
   if (!correct) {
     button.classList.add('wrong');
     $('#feedback').textContent = 'Not quite—try another word!';
+    if (!keyboardNavigation) resumeChoiceMovement();
     return;
   }
   answered = true;
+  stopChoiceMovement();
   hintCount = MAX_HINTS;
   drawPixelatedPicture();
   updateHintStatus();
@@ -190,6 +302,7 @@ function celebrate() {
 }
 
 function finishActivity() {
+  stopChoiceMovement();
   $('#picture-count').textContent = 'ALL 15 PICTURES MATCHED!';
   $('#instruction').textContent = 'You did it!';
   const context = $('#picture').getContext('2d');
@@ -371,6 +484,29 @@ $('#next').addEventListener('click', () => {
   renderQuestion();
 });
 $('#play-again').addEventListener('click', startActivity);
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Tab') keyboardNavigation = true;
+});
+document.addEventListener('pointerdown', () => { keyboardNavigation = false; });
+choices.forEach((button) => {
+  button.addEventListener('pointerenter', (event) => {
+    if (event.pointerType === 'mouse' && !answered) pauseChoiceMovement();
+  });
+  button.addEventListener('pointerleave', (event) => {
+    if (event.pointerType === 'mouse' && !keyboardNavigation && !answered) resumeChoiceMovement();
+  });
+  button.addEventListener('pointerdown', () => {
+    if (!answered) pauseChoiceMovement();
+  });
+});
+$('#choices').addEventListener('focusin', () => {
+  if (keyboardNavigation) pauseChoiceMovement();
+});
+$('#choices').addEventListener('focusout', (event) => {
+  if (keyboardNavigation && !$('#choices').contains(event.relatedTarget) && !answered && !$('#guest-view').hidden) {
+    resumeChoiceMovement();
+  }
+});
 
 if (!window.firebase || !firebase.apps || !window.ALPHABET_RUSH_FIREBASE) {
   showLinkMessage('Activity could not connect', 'Refresh the page. If the problem continues, ask the teacher for help.');

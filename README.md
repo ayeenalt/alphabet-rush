@@ -8,7 +8,7 @@ Guests can leave a stage without teacher permission; a guest may delete a stage 
 
 ## Christmas matching activity
 
-Open `/christmas-matching/` on the hosted site and sign in with the teacher account to create a one-hour student link. Share that same link with all 35 students; each student's browser gets its own shuffled 15-picture activity with five word choices. Pictures start pixelated; students can tap **Reveal a hint** up to four times, and a correct match reveals the full picture. Students can replay as many times as they like until the link expires. Answers and scores are not saved. This activity uses a separate Firestore collection and does not change Alphabet Rush stage or class state.
+Open `/christmas-matching/` on the hosted site and sign in with the teacher account to create a one-hour student link. Share that same link with all 35 students; each student's browser gets its own shuffled 15-picture activity with five sleighs moving freely around the play area. Students can catch a sleigh by clicking or tapping it. Pictures start pixelated; students can tap **Reveal a hint** up to four times, and a correct match reveals the full picture. Students can replay as many times as they like until the link expires. Answers and scores are not saved. This activity uses a separate Firestore collection and does not change Alphabet Rush stage or class state.
 
 ## Firebase setup
 

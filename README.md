@@ -4,6 +4,7 @@ Alphabet Rush has 35 stages, with a two-player cap per stage. The teacher signs 
 
 Each match has 10 rounds of widely spaced lowercase letters. Player 1 draws in red and Player 2 in blue. The first closed circle around the target wins the point and advances the round.
 Player seats are kept through brief disconnects during an active match, and presence refreshes immediately when a player returns to the tab or network.
+Guests can leave a stage without teacher permission; a guest may delete a stage only when they are its sole player.
 
 ## Firebase setup
 

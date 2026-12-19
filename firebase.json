@@ -10,6 +10,13 @@
       "README.md",
       "*.example",
       "**/.*",
+      "**/.*/**",
+      "**/.git/**",
+      "**/.firebase/**",
+      "**/.github/**",
+      "firebase-debug.log",
+      "firebase-debug.*.log",
+      "firestore-debug.log",
       "**/node_modules/**"
     ],
     "headers": [
